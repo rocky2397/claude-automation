@@ -1,0 +1,92 @@
+CLAUDE AUTOMATION - DAILY REPORT
+
+Date: 2026-12-05 (UTC)
+Repos reviewed: rocky2397/NormChat
+Verdict: No evidence of any pipeline activity today; every log and
+evidence file is empty, ending the three-day running stretch that
+ran from 2026-12-02 through 2026-12-04.
+
+1. SUMMARY
+There is nothing to report as having run today. logs/2026-12-05.jsonl
+is a zero-byte file and evidence/events.jsonl is also zero bytes, so
+no prioritize, triage, or work job left any structured record. The
+three evidence/*.json files for rocky2397/NormChat (issues, prs, runs)
+are each just an empty array, meaning no workflow run was captured at
+all for the day. There are no evidence/errors_*.txt or
+evidence/claude_*.json files either, so there is no failed job to
+investigate and no success to credit. This is the first fully silent
+day immediately following three consecutive days (2026-12-02 through
+2026-12-04) of clean, no_pick runs, and it recalls the much longer
+thirty-nine-day silent stretch from 2026-10-24 through 2026-12-01.
+
+2. WHAT RAN
+Nothing. logs/2026-12-05.jsonl contains zero lines and
+evidence/events.jsonl contains zero lines. evidence/
+runs_rocky2397_NormChat.json, evidence/issues_rocky2397_NormChat.json,
+and evidence/prs_rocky2397_NormChat.json are each "[]", so no workflow
+run for rocky2397/NormChat is recorded as having happened today at
+all.
+
+3. WHAT FAILED
+None recorded. There are no evidence/errors_*.txt or
+evidence/claude_*.json files for today, and no job_status or
+claude.is_error fields to inspect, because no job ran. An absence of
+runs is not the same as a failed run, and nothing in the evidence
+supports calling this a failure of any specific job.
+
+4. SILENT FAILURES
+The day itself is the silent failure: a pipeline that is supposed to
+run on a schedule produced zero workflow runs, zero log events, and
+zero evidence of having been invoked at all, yet there is no error
+record anywhere to explain why. This is indistinguishable, from the
+outside, between the scheduler simply not firing and a run firing
+and failing before any instrumentation could write a record. Either
+way, the correct response (an alert that the daily run did not
+happen) did not occur, which repeats the exact gap already flagged
+in reports/2026-10-24.txt through reports/2026-12-01.txt.
+
+5. RECURRING PATTERNS
+This is the first fully silent day since the pipeline resumed running
+on 2026-12-02. Before that resumption, the system went silent for
+thirty-nine consecutive days (2026-10-24 through 2026-12-01), as
+documented in every report across that span. Combined with that
+history, the pattern now looks less like a one-off and more like a
+pipeline that lapses unpredictably and silently, with no automated
+detection of the lapse in either case: reports/2026-10-24.txt noted
+the identical absence of evidence, reports/2026-12-04.txt noted the
+run-time had been drifting (04:10, 08:49, 08:15 UTC on 2026-12-02,
+03, and 04 respectively) even while runs were occurring, and now the
+run has stopped again entirely on 2026-12-05. The empty NormChat
+issue board, flagged in every report since early September (see
+reports/2026-09-02.txt, reports/2026-10-23.txt, reports/2026-12-04.txt),
+cannot be confirmed or denied today since evidence/
+issues_rocky2397_NormChat.json is empty only because no run queried
+it, not because the board was re-checked and found empty.
+
+6. RECOMMENDED FIXES
+1. Determine whether the "Claude Automation" workflow's schedule
+   trigger fired at all for rocky2397/NormChat today (gh run list
+   --repo rocky2397/NormChat --workflow "Claude Automation" --created
+   2026-12-05). If no run exists in GitHub's own history either, the
+   scheduler itself is the fault, not the instrumentation; if a run
+   does exist there but not in this evidence set, the collection step
+   in the nightly report job is dropping data.
+2. Add the alerting this gap keeps re-exposing: a check in
+   .github/workflows/nightly-report.yml that fails loudly (issue
+   comment, Slack message, or similar) when gh run list returns zero
+   runs for a repo that normally runs daily. This exact fix has been
+   recommended in every total-silence report since
+   reports/2026-08-27.txt, through reports/2026-10-24.txt, and is
+   still unimplemented; today's gap is additional evidence it is
+   overdue.
+3. Once runs resume, re-check the drifting run-start-time observation
+   from reports/2026-12-04.txt (04:10, 08:49, 08:15 UTC) against
+   whatever time 2026-12-05's run was supposed to fire at, since a
+   drifting or misfiring schedule trigger is a plausible (but
+   unconfirmed) explanation for both that drift and today's total
+   silence.
+4. Continue escalating the empty NormChat issue board to its owner
+   once a run actually executes and can confirm the board's current
+   state; this cannot be newly confirmed from today's empty evidence,
+   but it remains the standing recommendation from every prior report
+   since reports/2026-09-02.txt.

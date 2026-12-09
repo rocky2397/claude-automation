@@ -1,0 +1,77 @@
+CLAUDE AUTOMATION - DAILY REPORT
+
+Date: 2026-12-09 (UTC)
+Repos reviewed: rocky2397/NormChat
+Verdict: Fifth straight fully silent day; every evidence file is
+empty and no pipeline activity of any kind is recorded.
+
+1. SUMMARY
+Nothing ran today, or at least nothing left a trace. logs/2026-12-09
+.jsonl is a zero-byte file, evidence/events.jsonl is zero bytes, and
+the three evidence/*.json files for rocky2397/NormChat (runs, issues,
+prs) are each an empty array. No prioritizer, worker, or triage job
+produced a single structured record, so there is no ticket picked, no
+PR opened, and no feedback triaged to report. This extends the gap
+that began on 2026-12-05, immediately after the three-day run of
+clean activity on 2026-12-02 through 2026-12-04. Because there is no
+error record of any kind, this cannot be distinguished from the
+outside between "the scheduler never fired" and "a run fired and
+failed before anything could be logged."
+
+2. WHAT RAN
+Nothing. logs/2026-12-09.jsonl contains zero lines and
+evidence/events.jsonl contains zero lines. evidence/
+runs_rocky2397_NormChat.json, evidence/issues_rocky2397_NormChat.json,
+and evidence/prs_rocky2397_NormChat.json are each "[]". No workflow
+run for rocky2397/NormChat is recorded as having happened today.
+
+3. WHAT FAILED
+None recorded. There are no evidence/errors_*.txt files and no
+evidence/claude_*.json SDK logs for today, and no job_status or
+claude.is_error fields to inspect, because no job ran. An absence of
+runs is not itself evidence of a failed run, and nothing here
+supports pinning this on any specific job.
+
+4. SILENT FAILURES
+The day itself is the silent failure, same as 2026-12-05, 2026-12-06,
+2026-12-07, and 2026-12-08: a pipeline that is supposed to run on a
+schedule produced zero workflow runs, zero log events, and zero
+evidence of having been invoked, with no alert anywhere flagging that
+the expected daily run did not happen. This is now the fifth
+consecutive day this exact condition has occurred, and the gap
+started right after the three-day clean run on 2026-12-02 through
+2026-12-04, mirroring the earlier thirty-nine day silent stretch that
+followed 2026-10-23 and ran through 2026-12-01.
+
+5. RECURRING PATTERNS
+This is the fifth consecutive fully silent day (2026-12-05,
+2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09), immediately
+following the three-day clean run on 2026-12-02 through 2026-12-04.
+The same total-evidence-gap condition was documented in
+reports/2026-12-05.txt, reports/2026-12-06.txt, reports/2026-12-07.txt,
+and reports/2026-12-08.txt, each noting the same empty logs and
+empty evidence/*.json arrays. The earlier, much longer silent
+stretch from roughly 2026-10-24 through 2026-12-01 (per the
+2026-12-08 report) suggests this is not a one-off: the pipeline has
+now gone fully dark twice in about six weeks, each time right after
+a short burst of real activity.
+
+6. RECOMMENDED FIXES
+1. Add a dead-man's-switch alert on the scheduling workflow itself
+   (not on the prioritizer/worker/triage jobs) that fires if no
+   workflow run is recorded for rocky2397/NormChat within 24 hours,
+   since five straight days of zero runs have produced no internal
+   signal at all.
+2. Check the GitHub Actions schedule (cron) definition and recent
+   "Actions" tab history for the workflow that is supposed to invoke
+   the prioritizer daily; a silent multi-day gap immediately after a
+   clean run is consistent with a disabled or misconfigured schedule
+   trigger, a paused workflow (GitHub auto-disables schedules after
+   60 days of repo inactivity), or a billing/quota block. Evidence
+   to confirm: the workflow run history in the GitHub Actions UI for
+   the relevant .github/workflows/*.yml file, which is not present
+   in the evidence/ directory for this day.
+3. Once runs resume, verify the logging path (whatever writes
+   logs/YYYY-MM-DD.jsonl and evidence/events.jsonl) is not itself the
+   point of failure, since a run that fires but crashes before its
+   first log write would look identical to a run that never fired.

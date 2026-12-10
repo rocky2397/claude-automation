@@ -1,0 +1,80 @@
+CLAUDE AUTOMATION - DAILY REPORT
+
+Date: 2026-12-10 (UTC)
+Repos reviewed: rocky2397/NormChat
+Verdict: No evidence of any pipeline activity today; every log and
+evidence file is empty, the sixth straight silent day following
+2026-12-05.
+
+1. SUMMARY
+Nothing ran today, or at least nothing left a trace. logs/2026-12-10
+.jsonl is a zero-byte file, evidence/events.jsonl is zero bytes, and
+the three evidence/*.json files for rocky2397/NormChat (issues, prs,
+runs) are each just an empty array. No prioritizer, worker, or triage
+job produced a single structured record, so there is no ticket
+picked, no PR opened, and no feedback triaged to report. This is not
+a day of quiet-but-healthy runs (like the no_pick days of 2026-12-02
+through 2026-12-04); it is the continuation of a total evidence gap
+that began on 2026-12-05. As with every day in this stretch, there is
+no way to tell from the outside whether the scheduler never fired or
+a run fired and crashed before writing anything.
+
+2. WHAT RAN
+Nothing. No workflow runs appear in evidence/runs_rocky2397_NormChat
+.json (empty array), and logs/2026-12-10.jsonl contains zero lines.
+There is no job, of any stage, to list for this date.
+
+3. WHAT FAILED
+No failures are recorded, because nothing ran. There are no
+evidence/errors_*.txt files and no evidence/claude_*.json files for
+2026-12-10, so there is no SDK error output or runner annotation to
+quote. This absence is itself the finding (see section 4).
+
+4. SILENT FAILURES
+The entire day is a silent failure at the infrastructure level: the
+scheduling/trigger mechanism that is supposed to invoke the
+prioritizer produced no workflow run at all, and nothing anywhere
+(no alert, no log line, no evidence file) flagged that the expected
+daily run did not happen. This is a total absence of signal, not a
+job that ran and quietly did nothing — there is no prioritizer run to
+check for a WIP-limit skip, no worker run to check for a missing PR,
+and no triage run to check for a leftover feedback-raw label, because
+no job of any stage executed.
+
+5. RECURRING PATTERNS
+This is the sixth consecutive fully silent day: 2026-12-05,
+2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09, and now 2026-12-10.
+Each of reports/2026-12-05.txt through reports/2026-12-09.txt
+documents the identical condition: zero-byte logs, an empty
+evidence/events.jsonl, and empty issues/prs/runs arrays for
+rocky2397/NormChat. The gap began immediately after the three-day
+clean run on 2026-12-02 through 2026-12-04, and it mirrors the much
+longer thirty-nine-day silent stretch that ran from roughly
+2026-10-24 through 2026-12-01 (per reports/2026-12-08.txt). The
+pipeline has now gone fully dark twice in about six weeks, both times
+starting right after a short burst of real activity, and the current
+gap (six days) is still short of the earlier one but shows no sign of
+having self-resolved.
+
+6. RECOMMENDED FIXES
+1. Add a dead-man's-switch alert on the scheduling workflow itself
+   (not on the prioritizer/worker/triage jobs) that fires if no
+   workflow run is recorded for rocky2397/NormChat within 24 hours.
+   Six straight days of zero runs have produced no internal signal
+   at all, and this is the single highest-value fix since every
+   other recommendation depends on first noticing the outage.
+2. Check the GitHub Actions "Actions" tab and the cron trigger in
+   the relevant .github/workflows/*.yml file for the workflow that
+   invokes the prioritizer daily. A silent multi-day gap starting
+   right after a clean run is consistent with a disabled or
+   misconfigured schedule trigger, a paused workflow (GitHub
+   auto-disables scheduled workflows after 60 days of repository
+   inactivity), or a billing/quota block. This is a hypothesis; the
+   evidence to confirm it (workflow run history and the workflow
+   file's "on: schedule" block) is not present in evidence/ for this
+   day and must be checked directly in the GitHub UI or API.
+3. Once runs resume, verify that the logging path (whatever writes
+   logs/YYYY-MM-DD.jsonl and evidence/events.jsonl) is not itself a
+   point of failure, since a run that fires but crashes before its
+   first log write would be indistinguishable from a run that never
+   fired at all, exactly as seen across this entire six-day window.

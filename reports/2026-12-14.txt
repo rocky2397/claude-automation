@@ -1,0 +1,99 @@
+CLAUDE AUTOMATION - DAILY REPORT
+
+Date: 2026-12-14 (UTC)
+Repos reviewed: rocky2397/NormChat
+Verdict: No evidence of any pipeline activity today; every log and
+evidence file is empty, the second straight silent day following
+the single clean run on 2026-12-12.
+
+1. SUMMARY
+
+The system did no work today. logs/2026-12-14.jsonl contains zero
+events, evidence/events.jsonl is empty, and the three per-repo
+evidence files (runs, issues, prs for rocky2397/NormChat) all
+contain empty JSON arrays. There is no prioritizer run, no worker
+run, no triage run, and no PR or issue movement of any kind to
+review. This is not a case of jobs running and failing quietly; the
+evidence indicates no instrumented job executed at all, consistent
+with the scheduling gap documented in prior reports. Nothing can be
+said about ticket content, PR quality, or triage behavior today
+because nothing ran.
+
+2. WHAT RAN
+
+Nothing ran. No entries exist in logs/2026-12-14.jsonl or
+evidence/events.jsonl, and evidence/runs_rocky2397_NormChat.json
+lists zero workflow runs for the day.
+
+3. WHAT FAILED
+
+Nothing failed in the sense of an error being recorded. There are no
+job logs, no run/step conclusion files beyond the empty runs array,
+and no errors_*.txt or claude_*.json files for this date, so there is
+no failure text to quote. The absence itself is the finding, covered
+in section 4.
+
+4. SILENT FAILURES
+
+- The entire pipeline for rocky2397/NormChat produced no recorded
+  activity on 2026-12-14: no prioritizer run, no worker run, no
+  triage run. This is distinct from a prioritizer that ran and
+  skipped on a WIP limit, or a worker that ran and opened no PR -
+  here there is no evidence any instrumented job was even invoked.
+  Whether this means the scheduling trigger did not fire, or a run
+  fired but was never logged/captured in evidence, cannot be
+  determined from these files alone (see recommendation 3 below,
+  repeated from 2026-12-13).
+
+5. RECURRING PATTERNS
+
+This is a repeat, not a new issue. The timeline from recent reports:
+2026-12-02 through 2026-12-04 ran (reports/2026-12-02.txt through
+reports/2026-12-04.txt); then total silence for seven straight days,
+2026-12-05 through 2026-12-11 (reports/2026-12-05.txt through
+reports/2026-12-11.txt); then a single clean run on 2026-12-12
+(reports/2026-12-12.txt) that fired, completed, and correctly found
+nothing to do; then silence resumed on 2026-12-13
+(reports/2026-12-13.txt); and today, 2026-12-14, is silent again.
+Counting today, this is the second consecutive silent day since the
+2026-12-12 run, and the ninth silent day out of the last ten
+calendar days covered by these reports. The same shape - a short
+burst of activity followed by a multi-day outage - previously ran
+for roughly thirty-nine days from about 2026-10-24 through
+2026-12-01 (per reports/2026-12-08.txt). The one clean run on
+2026-12-12 did not resolve whatever causes the scheduler to go dark;
+silence returned within 24 hours and has now persisted a second day.
+Separately, every prior report since reports/2026-09-02.txt has
+flagged the NormChat project board as empty or unreachable; today's
+empty issues/prs/runs arrays are consistent with that but, as in
+prior reports, cannot by themselves distinguish an empty board from
+no run having queried it today.
+
+6. RECOMMENDED FIXES
+
+1. Add a dead-man's-switch alert on the scheduling workflow itself
+   (not on the prioritizer/worker/triage jobs) that fires if no
+   workflow run is recorded for rocky2397/NormChat within 24 hours.
+   This has been recommended in every total-silence report since
+   reports/2026-08-27.txt and remains unimplemented. Two silent days
+   in a row immediately after the only clean run in the past ten
+   days shows this is still not caught by any existing monitoring.
+2. Directly check the enabled/disabled state and recent run history
+   of the scheduling workflow via gh workflow list --repo
+   rocky2397/NormChat and gh api repos/rocky2397/NormChat/actions/
+   workflows, rather than inferring it from absent evidence files.
+   A pattern of one run followed by renewed silence is consistent
+   with GitHub auto-disabling a scheduled workflow after repository
+   inactivity, or a flaky/manually-dependent trigger, but this
+   remains a hypothesis until the workflow's actual state is pulled.
+3. Run gh run list --repo rocky2397/NormChat --created 2026-12-14
+   against the Actions API to determine whether a run fired and
+   failed before producing any log output, versus never firing at
+   all. Both cases currently look identical in the evidence (empty
+   files), and that ambiguity has persisted across multiple reports.
+4. Escalate the empty or unreachable NormChat issue board to its
+   owner, as recommended in every report since reports/2026-09-02
+   .txt. This remains unresolved and, independent of the scheduling
+   outage, means the pipeline has nothing to work on even on days it
+   does fire successfully, as shown by the no-op clean run on
+   2026-12-12.

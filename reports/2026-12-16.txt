@@ -1,0 +1,99 @@
+CLAUDE AUTOMATION - DAILY REPORT
+
+Date: 2026-12-16 (UTC)
+Repos reviewed: rocky2397/NormChat
+Verdict: The pipeline fired, ran clean, and correctly found nothing
+to do; no useful work was done today, but nothing broke either.
+
+1. SUMMARY
+One "Claude Automation" run executed for rocky2397/NormChat today.
+The prioritize job completed end to end and reported no ticket to
+pick (result_text {"top_pick":null,"deprioritized":[],"blocked":[]},
+detail "no ticket ready (0 blocked, 0 deprioritized)"). The "triage"
+and "work" jobs both show conclusion "skipped" in evidence/run_
+rocky2397_NormChat_49705104693.json, which is the expected behavior
+when the prioritizer dispatches nothing, not a fault. evidence/
+issues_rocky2397_NormChat.json and evidence/prs_rocky2397_NormChat
+.json are both empty arrays, confirming the project board genuinely
+has nothing on it. The system did no useful work today because there
+was nothing on the board to work on, not because of any pipeline
+defect. This is the second day in a row with a clean run (following
+2026-12-15), after the 2026-12-13/2026-12-14 silent gap.
+
+2. WHAT RAN
+- 02:51 UTC  rocky2397/NormChat  prioritize  no_pick (0 blocked, 0
+  deprioritized); triage and work jobs skipped as a result.
+  https://github.com/rocky2397/NormChat/actions/runs/49705104693
+
+3. WHAT FAILED
+None. The run concludes "success" in evidence/run_rocky2397_NormChat_
+49705104693.json, and every step of the "prioritize / prioritize"
+job, from "Set up job" through "Complete job," concludes "success."
+The "work" and "triage" jobs both report conclusion "skipped," which
+is correct given no ticket was dispatched, not a failure. logs/
+2026-12-16.jsonl shows claude.is_error: null, claude.permission_
+denials: null, num_turns: 4, and duration_ms: 4600 -- a normal,
+non-truncated agent run. No evidence/errors_*.txt or evidence/
+claude_*.json files exist for today, consistent with there being no
+failed job to investigate.
+
+4. SILENT FAILURES
+None specific to today's single run. A no_pick outcome only counts
+as a silent failure when the board actually holds an unblocked
+ticket the prioritizer missed, and that is not the case here:
+evidence/issues_rocky2397_NormChat.json is a genuinely empty array,
+matching the "0 blocked, 0 deprioritized" detail in the log entry.
+The "work" and "triage" jobs reporting "skipped" is the correct,
+documented behavior when the prioritizer has nothing to dispatch, so
+it is not listed here as a silent failure. The deeper, ongoing issue
+is that the board has had zero tickets on every run day on record
+since early September (see section 5) -- that is a structural
+problem with how tickets reach the board, not a per-run failure to
+flag today.
+
+5. RECURRING PATTERNS
+Two patterns repeat from prior reports:
+
+- Empty board on every run day. Every single prioritizer run that
+  has executed since early September, including 2026-12-02, 2026-12-
+  03, 2026-12-04, 2026-12-12, 2026-12-15, and now 2026-12-16, has
+  found an empty project board (0 blocked, 0 deprioritized, empty
+  issues/prs evidence). Today is at least the sixth recorded instance
+  of this; no PR, no triaged ticket, and no worker run has appeared
+  in any reviewed report for this repo. This remains a long-running
+  structural condition, not an isolated day.
+
+- Irregular, gapped scheduling, now showing two consecutive clean
+  days. The workflow has not fired daily in the past: reports/2026-
+  10-24.txt through reports/2026-12-01.txt document a 39-day total
+  silence, and reports/2026-12-05.txt through reports/2026-12-11.txt
+  document a 7-day silence, followed by a single run on 2026-12-12,
+  then a 2-day silence on 2026-12-13 and 2026-12-14. 2026-12-15 and
+  today, 2026-12-16, are the first two consecutive days with a
+  recorded run since this gap pattern began. The run time also
+  shifted from roughly 03:22 UTC on 2026-12-15 to roughly 02:52 UTC
+  today, so the schedule is not firing at a fixed time of day. One
+  two-day streak is not enough to call the scheduling issue resolved.
+
+6. RECOMMENDED FIXES
+1. Investigate why the project board that feeds the prioritizer has
+   had zero tickets for months. Since triage is supposed to convert
+   raw tester feedback into tickets, check whether the triage trigger
+   (e.g. a feedback intake webhook or label-based job) is itself
+   firing at all -- no triage-stage events appear in logs/2026-12-16
+   .jsonl or any recent log file, so there is no evidence it has run
+   recently either. Confirm whether testers currently have any route
+   to file feedback that reaches this board.
+2. Add alerting for missed scheduled runs. The 7-day and 39-day gaps
+   documented in reports/2026-12-05.txt through 2026-12-11.txt and
+   reports/2026-10-24.txt through 2026-12-01.txt, plus the 2-day gap
+   in reports/2026-12-13.txt and 2026-12-14.txt, produced no error
+   signal anywhere -- a missing expected run is indistinguishable from
+   a healthy quiet day without manually diffing dates against the
+   workflow's cron schedule. A simple "last successful run timestamp"
+   check alongside the schedule would catch this, and would also
+   surface that today's run time drifted from the prior day's.
+3. Once ticket flow is restored, re-verify the work and triage job
+   paths end to end (e.g. with a manually seeded test ticket), since
+   no evidence file reviewed to date shows either stage completing a
+   real piece of work rather than being skipped.
